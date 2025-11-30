@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hidden Watermark Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 30px; background: #fafafa; }
+    h2 { color: #333; }
+    img { width: 256px; margin: 10px; border-radius: 8px; border: 1px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    button { padding: 10px 20px; margin-top: 10px; cursor: pointer; border: none; background-color: #007bff; color: white; border-radius: 5px; font-size: 15px; }
+    button:hover { background-color: #0056b3; }
+    input[type="text"] { padding: 6px; width: 250px; border-radius: 5px; border: 1px solid #ccc; margin-top: 10px; }
+    input[type="file"] { margin-top: 10px; }
+    .form-section { display: inline-block; margin: 0 30px; }
+    hr { border: none; height: 1px; background: #ccc; margin: 30px 0; }
+  </style>
+</head>
+<body>
+
+  <h2>🔐 Hidden Watermark Generator</h2>
+
+  <div class="form-section">
+    <form method="POST" enctype="multipart/form-data">
+      <div><b>Embed Hidden Watermark</b></div>
+
+      <!-- ✅ Text input for dynamic watermark -->
+      <div>
+        <label>Enter your watermark text:</label><br>
+        <input type="text" name="wm_text" placeholder="© Enter Your Copyright Name" value="{{ watermark_text or '' }}">
+      </div>
+
+      <div>
+        <input type="file" name="embed_image" accept="image/*" required><br>
+      </div>
+
+      <button type="submit">💧 Embed Hidden Watermark</button>
+    </form>
+  </div>
+
+  <hr>
+
+  <h3>Results:</h3>
+
+  {% if original and watermarked %}
+    <div>
+      <div style="display:inline-block;">
+        <p><b>Original</b></p>
+        <img src="{{ url_for('get_file', filename=original) }}" alt="Original">
+      </div>
+      <div style="display:inline-block;">
+        <p><b>Watermarked (Protected)</b></p>
+        <img src="{{ url_for('get_file', filename=watermarked) }}" alt="Watermarked">
+      </div>
+    </div>
+
+    <!-- ✅ Reveal visible watermark -->
+    <form action="/reveal_from_existing" method="POST">
+      <input type="hidden" name="filename" value="{{ watermarked }}">
+      <input type="hidden" name="watermark_text" value="{{ watermark_text }}">
+      <button type="submit">👁 Reveal Visible Watermark</button>
+    </form>
+  {% endif %}
+
+  {% if overlay %}
+  <hr>
+  <h3>💬 Visible Watermark Overlay:</h3>
+  <div>
+    <img src="{{ url_for('get_file', filename=overlay) }}" alt="Overlay">
+  </div>
+  {% endif %}
+
+</body>
+</html>
